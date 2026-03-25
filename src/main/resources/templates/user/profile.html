@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마이페이지 - Shoping Mall</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #111;
+            --secondary: #666;
+            --border: #e5e5e5;
+            --light: #f9f9f9;
+            --success: #22863a;
+            --error: #cb2431;
+        }
+        
+        body {
+            font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--light);
+            color: var(--primary);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 상단 헤더 */
+        .header {
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+        }
+        
+        .header-logo {
+            font-size: 24px;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--primary);
+        }
+        
+        .header-user {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .header-user a {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 13px;
+        }
+        
+        .header-user a:hover {
+            color: var(--secondary);
+        }
+        
+        .user-divider {
+            color: var(--border);
+        }
+        
+        /* 페이지 제목 */
+        .page-header {
+            background: #fff;
+            padding: 40px 0;
+            margin: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .page-subtitle {
+            font-size: 14px;
+            color: var(--secondary);
+        }
+        
+        /* 메인 레이아웃 */
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+        
+        /* 사이드바 메뉴 */
+        .profile-menu {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px 0;
+            height: fit-content;
+        }
+        
+        .profile-menu-item {
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--primary);
+            transition: all 0.2s;
+            display: block;
+        }
+        
+        .profile-menu-item:hover {
+            background: var(--light);
+        }
+        
+        .profile-menu-item.active {
+            background: var(--light);
+            border-left-color: var(--primary);
+            font-weight: 600;
+        }
+        
+        /* 메인 컨텐츠 */
+        .profile-content {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 30px;
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        /* 폼 스타일 */
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--primary);
+            transition: border-color 0.2s;
+        }
+        
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="tel"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.1);
+        }
+        
+        input[type="text"]:disabled,
+        input[type="email"]:disabled {
+            background: var(--light);
+            cursor: not-allowed;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .form-help {
+            font-size: 12px;
+            color: var(--secondary);
+            margin-top: 6px;
+        }
+        
+        /* 정보 표시 영역 */
+        .info-item {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 20px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+        
+        .info-value {
+            color: var(--primary);
+        }
+        
+        /* 버튼 */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+        
+        button {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            background: #333;
+        }
+        
+        .btn-secondary {
+            background: var(--light);
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+        
+        .btn-danger {
+            background: var(--error);
+            color: #fff;
+        }
+        
+        .btn-danger:hover {
+            background: #b81a1f;
+        }
+        
+        /* 알림 메시지 */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .alert.show {
+            display: block;
+        }
+        
+        .alert-success {
+            background: #dffcf0;
+            color: #22863a;
+            border: 1px solid #34d399;
+        }
+        
+        .alert-error {
+            background: #fdeef0;
+            color: var(--error);
+            border: 1px solid #f85949;
+        }
+        
+        .alert-warning {
+            background: #fff8e5;
+            color: #856404;
+            border: 1px solid #ffd700;
+        }
+        
+        /* 위험 구역 */
+        .danger-zone {
+            border: 1px solid var(--error);
+            border-radius: 4px;
+            padding: 20px;
+            background: #fff;
+            margin-top: 30px;
+        }
+        
+        .danger-zone-title {
+            font-weight: 600;
+            color: var(--error);
+            margin-bottom: 12px;
+        }
+        
+        .danger-zone-text {
+            font-size: 13px;
+            color: var(--secondary);
+            margin-bottom: 16px;
+        }
+        
+        @media (max-width: 768px) {
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-menu {
+                display: flex;
+                gap: 0;
+                border: none;
+                padding: 0;
+                margin-bottom: 20px;
+            }
+            
+            .profile-menu-item {
+                flex: 1;
+                text-align: center;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+                padding: 12px;
+            }
+            
+            .profile-menu-item.active {
+                border-left: none;
+                border-bottom-color: var(--primary);
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-item {
+                grid-template-columns: 100px 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 상단 헤더 -->
+<header class="header">
+    <div class="container">
+        <div class="header-content">
+            <a href="/" class="header-logo">Shoping Mall</a>
+            <div class="header-user">
+                <span id="userName" th:text="${#authentication.getPrincipal().getUsername()}">사용자</span>
+                <span class="user-divider">|</span>
+                <a href="/">메인</a>
+                <span class="user-divider">|</span>
+                <a href="/api/auth/logout" onclick="logout(event)">로그아웃</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <!-- 페이지 제목 -->
+    <div class="page-header">
+        <h1 class="page-title">마이페이지</h1>
+        <p class="page-subtitle">계정 정보 관리 및 활동 내역 확인</p>
+    </div>
+    
+    <!-- 메인 레이아웃 -->
+    <div class="profile-layout">
+        <!-- 사이드바 메뉴 -->
+        <div class="profile-menu">
+            <a href="#" class="profile-menu-item active" data-section="profile">개인정보</a>
+            <a href="#" class="profile-menu-item" data-section="password">비밀번호 변경</a>
+            <a href="#" class="profile-menu-item" data-section="orders">주문 내역</a>
+        </div>
+        
+        <!-- 메인 컨텐츠 -->
+        <div class="profile-content">
+            <!-- 알림 메시지 -->
+            <div id="alert" class="alert"></div>
+            
+            <!-- 1. 개인정보 섹션 -->
+            <div id="profile" class="content-section active">
+                <h2 class="section-title">개인정보</h2>
+                
+                <div class="form-group">
+                    <label>아이디</label>
+                    <input type="text" th:value="${user.username}" disabled>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>이름</label>
+                        <input type="text" id="name" th:value="${user.name}" placeholder="이름">
+                    </div>
+                    <div class="form-group">
+                        <label>이메일</label>
+                        <input type="email" id="email" th:value="${user.email}" placeholder="이메일">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>전화번호</label>
+                        <input type="tel" id="phone" th:value="${user?.phoneNumber}" placeholder="010-1234-5678">
+                    </div>
+                    <div class="form-group">
+                        <label>가입일</label>
+                        <input type="text" th:value="${#temporals.format(user?.createdAt, 'yyyy-MM-dd HH:mm')}" disabled>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="updateProfile()">저장</button>
+                    <button class="btn-secondary" onclick="resetForm()">취소</button>
+                </div>
+            </div>
+            
+            <!-- 2. 비밀번호 변경 섹션 -->
+            <div id="password" class="content-section">
+                <h2 class="section-title">비밀번호 변경</h2>
+                
+                <div class="form-group">
+                    <label>현재 비밀번호</label>
+                    <input type="password" id="currentPassword" placeholder="현재 비밀번호를 입력하세요">
+                    <div class="form-help">보안을 위해 현재 비밀번호를 확인합니다.</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>새 비밀번호</label>
+                    <input type="password" id="newPassword" placeholder="새 비밀번호를 입력하세요">
+                    <div class="form-help">8자 이상의 영문, 숫자, 특수문자를 조합한 비밀번호</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>비밀번호 확인</label>
+                    <input type="password" id="confirmPassword" placeholder="새 비밀번호를 다시 입력하세요">
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="changePassword()">변경</button>
+                    <button class="btn-secondary" onclick="resetPasswordForm()">취소</button>
+                </div>
+            </div>
+            
+            <!-- 3. 주문 내역 섹션 -->
+            <div id="orders" class="content-section">
+                <h2 class="section-title">주문 내역</h2>
+                
+                <div id="ordersList" style="margin-top: 20px;">
+                    <!-- 주문 목록이 여기에 들어갑니다 -->
+                    <div style="text-align: center; padding: 40px; color: var(--secondary);">
+                        <p>주문 내역이 없습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 섹션 전환
+    document.querySelectorAll('.profile-menu-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            
+            // 활성 메뉴 업데이트
+            document.querySelectorAll('.profile-menu-item').forEach(m => {
+                m.classList.remove('active');
+            });
+            item.classList.add('active');
+            
+            // 활성 섹션 업데이트
+            const sectionName = item.getAttribute('data-section');
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionName).classList.add('active');
+        });
+    });
+    
+    // 로그아웃
+    function logout(event) {
+        event.preventDefault();
+        if (confirm('로그아웃 하시겠습니까?')) {
+            window.location.href = '/api/auth/logout';
+        }
+    }
+    
+    // 프로필 업데이트
+    function updateProfile() {
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const phone = document.getElementById('phone').value;
+        
+        if (!name || !email || !phone) {
+            showAlert('모든 필드를 입력해주세요.', 'error');
+            return;
+        }
+        
+        // API 호출 (나중에 백엔드와 연동)
+        console.log('프로필 업데이트:', { name, email, phone });
+        showAlert('프로필이 업데이트되었습니다.', 'success');
+    }
+    
+    // 비밀번호 변경
+    function changePassword() {
+        const current = document.getElementById('currentPassword').value;
+        const newPwd = document.getElementById('newPassword').value;
+        const confirm = document.getElementById('confirmPassword').value;
+        
+        if (!current || !newPwd || !confirm) {
+            showAlert('모든 필드를 입력해주세요.', 'error');
+            return;
+        }
+        
+        if (newPwd !== confirm) {
+            showAlert('새 비밀번호가 일치하지 않습니다.', 'error');
+            return;
+        }
+        
+        if (newPwd.length < 8) {
+            showAlert('비밀번호는 8자 이상이어야 합니다.', 'error');
+            return;
+        }
+        
+        // API 호출 (나중에 백엔드와 연동)
+        console.log('비밀번호 변경 요청');
+        showAlert('비밀번호가 변경되었습니다.', 'success');
+        resetPasswordForm();
+    }
+    
+    // 폼 리셋
+    function resetForm() {
+        location.reload();
+    }
+    
+    function resetPasswordForm() {
+        document.getElementById('currentPassword').value = '';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('confirmPassword').value = '';
+    }
+    
+    // 알림 메시지 표시
+    function showAlert(message, type = 'success') {
+        const alert = document.getElementById('alert');
+        alert.textContent = message;
+        alert.className = `alert show alert-${type}`;
+        
+        setTimeout(() => {
+            alert.classList.remove('show');
+        }, 3000);
+    }
+</script>
+</body>
+</html>

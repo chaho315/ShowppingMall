@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 대시보드 - Shoping Mall</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #111;
+            --secondary: #666;
+            --border: #e5e5e5;
+            --light: #f9f9f9;
+            --success: #22863a;
+            --error: #cb2431;
+        }
+        
+        body {
+            font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--light);
+            color: var(--primary);
+            line-height: 1.6;
+        }
+        
+        .layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+        
+        /* 사이드바 */
+        .sidebar {
+            background: var(--primary);
+            color: #fff;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .sidebar-logo {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+        }
+        
+        .sidebar-menu li {
+            margin: 0;
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 4px;
+            transition: all 0.2s;
+            margin-bottom: 8px;
+        }
+        
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+        
+        /* 메인 콘텐츠 */
+        .main {
+            background: var(--light);
+        }
+        
+        .header {
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .header-user {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .header-user a {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .header-user a:hover {
+            text-decoration: underline;
+        }
+        
+        .container {
+            padding: 30px;
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        /* 통계 카드 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--secondary);
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        /* 폼 섹션 */
+        .form-container {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .form-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        input[type="file"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--primary);
+            transition: border-color 0.2s;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="file"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .image-preview {
+            width: 200px;
+            height: 200px;
+            background: var(--light);
+            border: 1px dashed var(--border);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* 버튼 */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            background: #333;
+        }
+        
+        .btn-secondary {
+            background: var(--light);
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        .btn-danger {
+            background: var(--error);
+            color: #fff;
+        }
+        
+        .btn-danger:hover {
+            background: #b81a1f;
+        }
+        
+        /* 리스트 테이블 */
+        .list-container {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .list-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        th, td {
+            border-bottom: 1px solid var(--border);
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background: var(--light);
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: var(--light);
+        }
+        
+        .product-thumbnail {
+            width: 50px;
+            height: 50px;
+            background: var(--light);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .product-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* 페이지네이션 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+        
+        .pagination a,
+        .pagination button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 32px;
+            border: 1px solid var(--border);
+            background: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--primary);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        
+        .pagination a:hover,
+        .pagination button:hover {
+            border-color: var(--primary);
+            background: var(--light);
+        }
+        
+        .pagination .active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        
+        .pagination .disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* 알림 */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .alert.show {
+            display: block;
+        }
+        
+        .alert-success {
+            background: #dffcf0;
+            color: var(--success);
+            border: 1px solid #34d399;
+        }
+        
+        .alert-error {
+            background: #fdeef0;
+            color: var(--error);
+            border: 1px solid #f85949;
+        }
+        
+        .alert-info {
+            background: #e7f2ff;
+            color: #0651c3;
+            border: 1px solid #4a90e2;
+        }
+        
+        @media (max-width: 768px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: fixed;
+                left: -250px;
+                width: 250px;
+                height: 100vh;
+                z-index: 100;
+                transition: left 0.3s;
+            }
+            
+            .sidebar.open {
+                left: 0;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            table {
+                font-size: 12px;
+            }
+            
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <!-- 사이드바 -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">Admin Panel</div>
+        <nav>
+            <ul class="sidebar-menu">
+                <li><a href="#" data-section="dashboard" class="menu-link active">대시보드</a></li>
+                <li><a href="#" data-section="product-add" class="menu-link">상품 등록</a></li>
+                <li><a href="#" data-section="product-list" class="menu-link">상품 관리</a></li>
+                <li><a href="/api/auth/logout" class="menu-link">로그아웃</a></li>
+            </ul>
+        </nav>
+    </aside>
+    
+    <!-- 메인 콘텐츠 -->
+    <div class="main">
+        <header class="header">
+            <h1 class="header-title">관리자 대시보드</h1>
+            <div class="header-user">
+                <span id="adminName">관리자</span>
+                <a href="/api/auth/logout">로그아웃</a>
+            </div>
+        </header>
+        
+        <div class="container">
+            <!-- 알림 메시지 -->
+            <div id="alert" class="alert"></div>
+            
+            <!-- 1. 대시보드 섹션 -->
+            <div id="dashboard" class="content-section active">
+                <h2 style="margin-bottom: 20px;">대시보드</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">총 상품 수</div>
+                        <div class="stat-value" id="totalProducts">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">이번 달 판매</div>
+                        <div class="stat-value">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">총 주문 수</div>
+                        <div class="stat-value">-</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 2. 상품 등록 섹션 -->
+            <div id="product-add" class="content-section">
+                <div class="form-container">
+                    <h2 class="form-title">상품 등록</h2>
+                    
+                    <form id="productForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="productName">상품명 *</label>
+                                <input type="text" id="productName" name="productName" placeholder="상품명을 입력하세요" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="productPrice">가격 *</label>
+                                <input type="number" id="productPrice" name="productPrice" placeholder="0" min="0" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="stockQuantity">재고 수량 *</label>
+                                <input type="number" id="stockQuantity" name="stockQuantity" placeholder="0" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="productImage">상품 이미지 *</label>
+                                <input type="file" id="productImage" name="productImage" accept="image/*" required>
+                                <div class="image-preview" id="imagePreview"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productDescription">상품 상세 정보 *</label>
+                            <textarea id="productDescription" name="productDescription" placeholder="상품에 대한 상세 정보를 입력하세요" required></textarea>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button type="submit" class="btn-primary">등록</button>
+                            <button type="reset" class="btn-secondary">취소</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- 3. 상품 관리 섹션 -->
+            <div id="product-list" class="content-section">
+                <div class="list-container">
+                    <h2 class="list-title">상품 목록</h2>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <input type="text" id="searchProduct" placeholder="상품명으로 검색..." style="max-width: 300px;">
+                    </div>
+                    
+                    <table id="productTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>이미지</th>
+                                <th>상품명</th>
+                                <th>가격</th>
+                                <th>재고</th>
+                                <th>판매량</th>
+                                <th>관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTableBody">
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 40px;">
+                                    등록된 상품이 없습니다.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="pagination" id="pagination"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 상품 수정 모달 -->
+<div id="editModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: #fff; border-radius: 8px; padding: 30px; max-width: 500px; width: 90%;">
+        <h3 style="margin-bottom: 20px;">상품 수정</h3>
+        
+        <form id="editForm">
+            <div class="form-group">
+                <label for="editProductName">상품명</label>
+                <input type="text" id="editProductName" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="editProductPrice">가격</label>
+                <input type="number" id="editProductPrice" min="0" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="editStockQuantity">재고</label>
+                <input type="number" id="editStockQuantity" min="0" required>
+            </div>
+            
+            <div style="display: flex; gap: 12px;">
+                <button type="submit" class="btn-primary">저장</button>
+                <button type="button" class="btn-secondary" onclick="closeEditModal()">취소</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const ITEMS_PER_PAGE = 10;
+    let currentPage = 0;
+    let allProducts = [];
+    let filteredProducts = [];
+    
+    // 메뉴 클릭 처리
+    document.querySelectorAll('.menu-link').forEach(link => {
+        link.addEventListener('click', (e) => {
+            if (link.getAttribute('href') === '#') {
+                e.preventDefault();
+                
+                // 활성 메뉴 업데이트
+                document.querySelectorAll('.menu-link').forEach(m => {
+                    m.classList.remove('active');
+                });
+                link.classList.add('active');
+                
+                // 활성 섹션 업데이트
+                const sectionName = link.getAttribute('data-section');
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(sectionName).classList.add('active');
+                
+                // 상품 목록 클릭 시 데이터 로드
+                if (sectionName === 'product-list') {
+                    loadProducts();
+                }
+            }
+        });
+    });
+    
+    // 상품 폼 제출
+    document.getElementById('productForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const formData = new FormData();
+        formData.append('name', document.getElementById('productName').value);
+        formData.append('price', document.getElementById('productPrice').value);
+        formData.append('stockQuantity', document.getElementById('stockQuantity').value);
+        formData.append('description', document.getElementById('productDescription').value);
+        formData.append('image', document.getElementById('productImage').files[0]);
+        
+        try {
+            const response = await fetch('/api/admin/products', {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + localStorage.getItem('accessToken')
+                },
+                body: formData
+            });
+            
+            if (response.ok) {
+                showAlert('상품이 등록되었습니다.', 'success');
+                document.getElementById('productForm').reset();
+                document.getElementById('imagePreview').innerHTML = '';
+            } else {
+                showAlert('상품 등록에 실패했습니다.', 'error');
+            }
+        } catch (error) {
+            showAlert('오류가 발생했습니다.', 'error');
+        }
+    });
+    
+    // 이미지 미리보기
+    document.getElementById('productImage').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                document.getElementById('imagePreview').innerHTML = `<img src="${event.target.result}" alt="preview">`;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    // 상품 목록 로드
+    async function loadProducts() {
+        try {
+            const response = await fetch('/api/products', {
+                headers: {
+                    'Authorization': 'Bearer ' + localStorage.getItem('accessToken')
+                }
+            });
+            
+            if (response.ok) {
+                allProducts = await response.json();
+                filteredProducts = allProducts;
+                displayProducts(currentPage);
+                updateStats();
+            }
+        } catch (error) {
+            showAlert('상품 목록을 불러올 수 없습니다.', 'error');
+        }
+    }
+    
+    // 상품 표시
+    function displayProducts(page) {
+        const start = page * ITEMS_PER_PAGE;
+        const end = start + ITEMS_PER_PAGE;
+        const pageProducts = filteredProducts.slice(start, end);
+        
+        const tbody = document.getElementById('productTableBody');
+        if (pageProducts.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px;">등록된 상품이 없습니다.</td></tr>';
+            document.getElementById('pagination').innerHTML = '';
+            return;
+        }
+        
+        tbody.innerHTML = pageProducts.map(product => `
+            <tr>
+                <td>${product.id}</td>
+                <td>
+                    <div class="product-thumbnail">
+                        <img src="https://via.placeholder.com/50x50?text=Product" alt="${product.name}">
+                    </div>
+                </td>
+                <td>${product.name}</td>
+                <td>₩${product.price.toLocaleString()}</td>
+                <td>${product.stockQuantity}</td>
+                <td>${product.soldQuantity || 0}</td>
+                <td>
+                    <button class="btn-small btn-primary" onclick="editProduct(${product.id})">수정</button>
+                    <button class="btn-small btn-danger" onclick="deleteProduct(${product.id})">삭제</button>
+                </td>
+            </tr>
+        `).join('');
+        
+        // 페이지네이션
+        const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
+        let pagination = '';
+        
+        if (page > 0) {
+            pagination += `<button onclick="changePage(${page - 1})">이전</button>`;
+        }
+        
+        for (let i = 0; i < totalPages; i++) {
+            if (i === page) {
+                pagination += `<a class="active">${i + 1}</a>`;
+            } else {
+                pagination += `<a href="#" onclick="changePage(${i}); return false;">${i + 1}</a>`;
+            }
+        }
+        
+        if (page < totalPages - 1) {
+            pagination += `<button onclick="changePage(${page + 1})">다음</button>`;
+        }
+        
+        document.getElementById('pagination').innerHTML = pagination;
+    }
+    
+    function changePage(page) {
+        currentPage = page;
+        displayProducts(page);
+    }
+    
+    // 상품 수정
+    function editProduct(id) {
+        const product = allProducts.find(p => p.id === id);
+        if (product) {
+            document.getElementById('editProductName').value = product.name;
+            document.getElementById('editProductPrice').value = product.price;
+            document.getElementById('editStockQuantity').value = product.stockQuantity;
+            document.getElementById('editForm').dataset.productId = id;
+            document.getElementById('editModal').style.display = 'flex';
+        }
+    }
+    
+    function closeEditModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
+    
+    // 상품 삭제
+    async function deleteProduct(id) {
+        if (!confirm('정말 삭제하시겠습니까?')) return;
+        
+        try {
+            const response = await fetch(`/api/admin/products/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': 'Bearer ' + localStorage.getItem('accessToken')
+                }
+            });
+            
+            if (response.ok) {
+                showAlert('상품이 삭제되었습니다.', 'success');
+                loadProducts();
+            } else {
+                showAlert('상품 삭제에 실패했습니다.', 'error');
+            }
+        } catch (error) {
+            showAlert('오류가 발생했습니다.', 'error');
+        }
+    }
+    
+    // 통계 업데이트
+    function updateStats() {
+        document.getElementById('totalProducts').textContent = allProducts.length;
+    }
+    
+    // 알림 표시
+    function showAlert(message, type = 'info') {
+        const alert = document.getElementById('alert');
+        alert.textContent = message;
+        alert.className = `alert show alert-${type}`;
+        
+        setTimeout(() => {
+            alert.classList.remove('show');
+        }, 3000);
+    }
+    
+    // 페이지 로드
+    document.addEventListener('DOMContentLoaded', () => {
+        loadProducts();
+    });
+</script>
+</body>
+</html>

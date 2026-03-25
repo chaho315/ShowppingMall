@@ -1,0 +1,41 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:shopingmall;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: true
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8080
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    doc-expansion: list
+    operations-sorter: method
+    tags-sorter: alpha
+  show-actuator: false
+
+jwt:
+  secret: change-this-secret-key-change-this-secret-key
+  access-token-expiration-seconds: 3600
+  refresh-token-expiration-seconds: 604800
+
+email:
+  verification-code-expiration-seconds: 300
